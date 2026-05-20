@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NIGHTFALL RECKONING - Star Wars Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #0a0a2a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+        }
+
+        .game-container {
+            background: #0f0f2a;
+            padding: 10px;
+            border-radius: 15px;
+            border: 2px solid #e94560;
+            box-shadow: 0 0 40px rgba(233, 69, 96, 0.3);
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        canvas {
+            display: block;
+            margin: 5px auto;
+            border-radius: 10px;
+            cursor: none;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            background: #0a0a2a;
+            width: 100%;
+            height: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(22, 33, 62, 0.9);
+            border-radius: 10px;
+            padding: 5px 12px;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .game-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e94560;
+            text-shadow: 0 0 8px #e94560;
+            letter-spacing: 2px;
+        }
+
+        .controls-info {
+            background: rgba(10, 10, 42, 0.6);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .controls-info p {
+            color: #c4c4c4;
+            font-size: 8px;
+            margin: 1px 0;
+        }
+
+        .ranking-panel {
+            background: rgba(10, 10, 42, 0.6);
+            padding: 3px 10px;
+            border-radius: 6px;
+            min-width: 130px;
+        }
+
+        .ranking-panel h3 {
+            color: #ffd966;
+            font-size: 9px;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .ranking-item {
+            color: #c4c4c4;
+            font-size: 8px;
+            padding: 1px 0;
+        }
+
+        .dificultad-bar {
+            margin: 8px 0;
+            height: 6px;
+            background: #533483;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .dificultad-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4caf50, #ffd966, #e94560, #ff0000);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .bottom-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bottom-buttons button {
+            background: linear-gradient(135deg, #e94560, #c81e4a);
+            border: none;
+            padding: 5px 12px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 10px;
+        }
+
+        .bottom-buttons button:hover {
+            transform: scale(1.02);
+        }
+
+        .status {
+            font-weight: bold;
+            font-size: 11px;
+            padding: 3px 12px;
+            border-radius: 15px;
+        }
+
+        .status.playing { color: #4caf50; background: rgba(76, 175, 80, 0.15); }
+        .status.gameover { color: #e94560; background: rgba(233, 69, 96, 0.15); }
+
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    /* FONDO */
+    background: 
+        linear-gradient(rgba(5,10,25,0.75), rgba(5,10,25,0.88)),
+        url('assets/fondo_menu.png');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+
+.menu-box {
+    background: rgba(10, 15, 35, 0.82);
+    backdrop-filter: blur(10px);
+
+    padding: 35px;
+    border-radius: 22px;
+
+    border: 2px solid #4fc3f7;
+
+    text-align: center;
+    min-width: 360px;
+
+    box-shadow:
+        0 0 25px rgba(79,195,247,0.35),
+        0 0 60px rgba(0,0,0,0.7);
+
+    animation: menuGlow 3s infinite alternate;
+}
+
+
+@keyframes menuGlow {
+    from {
+        box-shadow:
+            0 0 20px rgba(79,195,247,0.25),
+            0 0 50px rgba(0,0,0,0.7);
+    }
+
+    to {
+        box-shadow:
+            0 0 35px rgba(79,195,247,0.45),
+            0 0 70px rgba(0,0,0,0.9);
+    }
+}
+
+
+.menu-box h1 {
+    color: #ffffff;
+    font-size: 42px;
+    margin-bottom: 6px;
+
+    letter-spacing: 6px;
+
+    text-shadow:
+        0 0 10px #4fc3f7,
+        0 0 20px #4fc3f7;
+}
+
+.menu-box .subtitle {
+    color: #ffd966;
+    font-size: 12px;
+    margin-bottom: 25px;
+    letter-spacing: 3px;
+
+    text-shadow: 0 0 8px #ffd966;
+}
+
+
+.menu-box label {
+    color: #d6e4ff;
+    font-size: 11px;
+
+    display: block;
+    text-align: left;
+
+    margin-bottom: 6px;
+    margin-top: 10px;
+
+    letter-spacing: 1px;
+}
+
+
+select,
+input {
+    width: 100%;
+
+    padding: 10px;
+
+    background: rgba(0,0,0,0.45);
+
+    border: 2px solid #3b5b92;
+
+    color: white;
+
+    border-radius: 10px;
+
+    font-family: monospace;
+    font-size: 13px;
+
+    margin-bottom: 12px;
+
+    transition: 0.2s;
+}
+
+select:hover,
+input:hover,
+select:focus,
+input:focus {
+    border-color: #4fc3f7;
+
+    box-shadow:
+        0 0 10px rgba(79,195,247,0.45);
+
+    outline: none;
+}
+
+
+button {
+    width: 100%;
+
+    padding: 12px;
+
+    margin-top: 10px;
+
+    border: none;
+    border-radius: 12px;
+
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn-iniciar {
+    background: linear-gradient(90deg, #00c853, #64dd17);
+    color: black;
+}
+
+.btn-iniciar:hover {
+    transform: scale(1.03);
+
+    box-shadow:
+        0 0 18px rgba(100,221,23,0.6);
+}
+
+.btn-musica {
+    background: linear-gradient(90deg, #2962ff, #00b0ff);
+    color: white;
+}
+
+.btn-musica:hover {
+    transform: scale(1.03);
+
+    box-shadow:
+        0 0 18px rgba(0,176,255,0.6);
+}
+
+
+.info-juego {
+    margin-top: 18px;
+
+    color: #c4c4c4;
+
+    font-size: 10px;
+
+    line-height: 1.6;
+
+    opacity: 0.9;
+}
+        .fullscreen-hint {
+            position: fixed;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.5);
+            color: #ffd966;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-family: monospace;
+            z-index: 999;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="menuSeleccion" class="menu-overlay">
+    <div class="menu-box">
+
+        <h1>NIGHTFALL RECKONING</h1>
+        <div class="subtitle">STAR WARS STYLE</div>
+
+        <label>NUMERO DE JUGADORES</label>
+
+        <select id="numJugadores">
+            <option value="1">1 Jugador</option>
+            <option value="2">2 Jugadores</option>
+        </select>
+
+        <!-- AUTODISPARO -->
+        <label>AUTODISPARO</label>
+
+        <select id="autoDisparoSelect">
+            <option value="no">NO</option>
+            <option value="si">SI</option>
+        </select>
+
+        <div id="jugadoresInputs">
+
+            <div class="jugador-input">
+                <label>JUGADOR 1 (X-Wing)</label>
+
+                <input
+                    type="text"
+                    id="nombreJ1"
+                    placeholder="Nombre"
+                    maxlength="12"
+                    value="Rebelde"
+                >
+            </div>
+
+        </div>
+
+        <button class="btn-iniciar" id="btnIniciar">
+            INICIAR JUEGO
+        </button>
+
+        <button id="btnMusicaMenu" class="btn-musica">
+            ACTIVAR MUSICA
+        </button>
+
+        <div class="info-juego">
+            Naves estilo Star Wars | X-Wing vs TIE Fighter | Dificultad progresiva
+            <br>
+            F11 - Pantalla completa
+        </div>
+
+    </div>
+</div>
+
+<!-- JUEGO -->
+<div class="game-container" id="gameContainer" style="display: none;">
+
+    <div class="top-bar">
+
+        <div class="game-title">
+            NIGHTFALL RECKONING
+        </div>
+
+        <div class="controls-info">
+            <p id="controlesDisplay">
+                J1: Flechas | Espacio | R - Reiniciar
+            </p>
+        </div>
+
+        <div class="ranking-panel">
+            <h3>RANKING</h3>
+            <div id="ranking-lista">
+                Cargando...
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CANVAS -->
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="dificultad-bar">
+        <div class="dificultad-fill" id="dificultadFill"></div>
+    </div>
+
+    <div class="bottom-buttons">
+
+        <button id="btnMenu">
+            MENU
+        </button>
+
+        <button id="btnReiniciar">
+            REINICIAR
+        </button>
+
+        <button id="btnExportar">
+            EXPORTAR
+        </button>
+
+        <div id="estado-juego" class="status playing">
+            JUGANDO
+        </div>
+
+    </div>
+
+</div>
+
+<div class="fullscreen-hint">
+    Presiona F11 para pantalla completa
+</div>
+
+<script>
+    // ==================== CONFIGURACION ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameContainer = document.getElementById('gameContainer');
+    
+    const ANCHO_BASE = 1500;
+    const ALTO_BASE = 850;
+    
+    let modo2Jugadores = false;
+    let juegoActivo = true;
+    let jugador1 = null;
+    let jugador2 = null;
+    let balasJ1 = [];
+    let balasJ2 = [];
+    let explosiones = [];
+    let ranking = [];
+    let animacionId = null;
+    let rankingVisible = false;
+    let juegoEnCurso = false;
+
+    //AUTODISPARO 
+    let autoDisparo = false;
+    let intervaloAutoDisparo = null;
+    //Daño
+    let flashDanio = 0;
+    let alertaRoja = 0;
+    //Vida extra
+    let vidasExtra = [];
+    let contadorVidaExtra = 0;
+
+    let dificultadGlobal = 1;
+    let dificultadMax = 8;
+    let tiempoDificultad = 0;
+    let intervaloDificultad = 180;
+    let vibracion = 0;
+
+    let teclasJ1 = { up: false, down: false };
+    let teclasJ2 = { up: false, down: false };
+    
+    let ZONA1_Y_MIN = 60;
+    let ZONA1_Y_MAX = 780;
+    let ZONA2_Y_MIN = 60;
+    let ZONA2_Y_MAX = 780;
+
+    // ==================== SONIDOS ====================
+    let sonidos = {};
+    let musicaMenu = null;
+    let musicaJuego = null;
+    let sonidosCargados = false;
+    let musicaActiva = false;
+
+    function cargarSonidos() {
+        if (sonidosCargados) return;
+        try {
+            sonidos.disparo = new Audio('assets/disparo.wav');
+            sonidos.disparo.volume = 0.4;
+            sonidos.explosion = new Audio('assets/explosion.wav');
+            sonidos.explosion.volume = 0.5;
+            sonidos.gameover = new Audio('assets/gameover.wav');
+            sonidos.gameover.volume = 0.6;
+            musicaMenu = new Audio('assets/menu_musica.mp3');
+            musicaMenu.loop = true;
+            musicaMenu.volume = 0.3;
+            musicaJuego = new Audio('assets/juego_musica.mp3');
+            musicaJuego.loop = true;
+            musicaJuego.volume = 0.35;
+            sonidosCargados = true;
+        } catch(e) {}
+    }
+
+    // ==================== IMAGENES ====================
+let imagenes = {};
+let imagenesCargadas = false;
+
+function cargarImagenes() {
+    if (imagenesCargadas) return;
+
+    try {
+        // VIDA EXTRA
+        imagenes.corazon = new Image();
+        imagenes.corazon.src = 'assets/heart.png';
+
+        imagenesCargadas = true;
+
+    } catch(e) {
+        console.log("Error cargando imágenes");
+    }
+}
+    function activarMusicaMenu() {
+        if (!sonidosCargados) cargarSonidos();
+        if (musicaMenu) {
+            musicaMenu.play().catch(e => {});
+            musicaActiva = true;
+        }
+    }
+
+    function activarMusicaJuego() {
+        if (!sonidosCargados) cargarSonidos();
+        if (musicaJuego) {
+            musicaJuego.play().catch(e => {});
+        }
+    }
+
+    function detenerMusica() {
+        if (musicaMenu) musicaMenu.pause();
+        if (musicaJuego) musicaJuego.pause();
+    }
+
+    function reproducirSonido(nombre) {
+        if (!sonidosCargados) cargarSonidos();
+        try {
+            if (sonidos[nombre]) {
+                sonidos[nombre].currentTime = 0;
+                sonidos[nombre].play().catch(e => {});
+            }
+        } catch(e) {}
+    }
+
+    // ==================== RANKING ====================
+    function cargarRanking() {
+        const guardado = localStorage.getItem('rankingAviones');
+        ranking = guardado ? JSON.parse(guardado) : [];
+        ranking.sort((a, b) => b.puntaje - a.puntaje);
+        actualizarRankingUI();
+    }
+
+    function guardarRanking() {
+        localStorage.setItem('rankingAviones', JSON.stringify(ranking.slice(0, 10)));
+    }
+
+    function agregarPuntaje(nombre, puntos) {
+        if (!nombre.trim()) nombre = "Piloto";
+        ranking.push({ nombre: nombre.trim(), puntaje: puntos });
+        ranking.sort((a, b) => b.puntaje - a.puntaje);
+        if (ranking.length > 10) ranking = ranking.slice(0, 10);
+        guardarRanking();
+        actualizarRankingUI();
+        rankingVisible = true;
+        dibujar();
+    }
+
+    function actualizarRankingUI() {
+        const container = document.getElementById('ranking-lista');
+        if (!container) return;
+        if (ranking.length === 0) {
+            container.innerHTML = '<div class="ranking-item">Sin puntajes</div>';
+            return;
+        }
+        let html = '';
+        for (let i = 0; i < Math.min(ranking.length, 5); i++) {
+            html += `<div class="ranking-item">${i+1}. ${ranking[i].nombre}: ${ranking[i].puntaje}</div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function exportarRanking() {
+        const datos = JSON.stringify(ranking, null, 2);
+        const blob = new Blob([datos], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ranking_aviones_${new Date().toISOString().slice(0,19)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // ==================== DIBUJO DE NAVES ESTILO STAR WARS ====================
+    
+    // DIBUJAR X-WING (Jugador 1 - Ala Rebelde)
+    function dibujarXWing(x, y, colorSecundario = '#e94560') {
+        ctx.save();
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#3a86ff';
+        
+        // Cuerpo central
+        ctx.fillStyle = '#c0c0c0';
+        ctx.beginPath();
+        ctx.rect(x + 12, y + 20, 30, 12);
+        ctx.fill();
+        
+        // Cabina
+        ctx.fillStyle = '#aaddff';
+        ctx.beginPath();
+        ctx.ellipse(x + 28, y + 22, 6, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#88aaff';
+        ctx.beginPath();
+        ctx.ellipse(x + 28, y + 22, 4, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Ala superior izquierda (en X)
+        ctx.fillStyle = '#d0d0d0';
+        ctx.beginPath();
+        ctx.moveTo(x + 18, y + 15);
+        ctx.lineTo(x + 42, y + 8);
+        ctx.lineTo(x + 42, y + 18);
+        ctx.fill();
+        ctx.fillStyle = colorSecundario;
+        ctx.beginPath();
+        ctx.moveTo(x + 40, y + 9);
+        ctx.lineTo(x + 45, y + 10);
+        ctx.lineTo(x + 42, y + 13);
+        ctx.fill();
+        
+        // Ala superior derecha (en X)
+        ctx.fillStyle = '#d0d0d0';
+        ctx.beginPath();
+        ctx.moveTo(x + 18, y + 18);
+        ctx.lineTo(x + 42, y + 18);
+        ctx.lineTo(x + 42, y + 28);
+        ctx.fill();
+        
+        // Ala inferior izquierda
+        ctx.fillStyle = '#d0d0d0';
+        ctx.beginPath();
+        ctx.moveTo(x + 18, y + 38);
+        ctx.lineTo(x + 42, y + 32);
+        ctx.lineTo(x + 42, y + 42);
+        ctx.fill();
+        ctx.fillStyle = colorSecundario;
+        ctx.beginPath();
+        ctx.moveTo(x + 40, y + 35);
+        ctx.lineTo(x + 45, y + 38);
+        ctx.lineTo(x + 42, y + 41);
+        ctx.fill();
+        
+        // Ala inferior derecha
+        ctx.fillStyle = '#d0d0d0';
+        ctx.beginPath();
+        ctx.moveTo(x + 18, y + 35);
+        ctx.lineTo(x + 42, y + 42);
+        ctx.lineTo(x + 42, y + 32);
+        ctx.fill();
+        
+        // Morro
+        ctx.fillStyle = '#999999';
+        ctx.beginPath();
+        ctx.moveTo(x + 42, y + 22);
+        ctx.lineTo(x + 52, y + 24);
+        ctx.lineTo(x + 42, y + 30);
+        ctx.fill();
+        
+        // Cañones láser
+        ctx.fillStyle = '#666666';
+        ctx.fillRect(x + 44, y + 18, 8, 2);
+        ctx.fillRect(x + 44, y + 32, 8, 2);
+        
+        // Motor trasero
+        ctx.fillStyle = '#ff6600';
+        ctx.beginPath();
+        ctx.rect(x + 5, y + 24, 8, 4);
+        ctx.fill();
+        
+        ctx.restore();
+    }
+    
+    // DIBUJAR TIE FIGHTER (Jugador 2 / Enemigo - Ala Imperial)
+    function dibujarTIEFighter(x, y, esJugador = true) {
+        ctx.save();
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#e94560';
+        
+        // Cuerpo esférico
+        ctx.fillStyle = '#555555';
+        ctx.beginPath();
+        ctx.ellipse(x + 22, y + 25, 12, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Detalle del cuerpo
+        ctx.fillStyle = '#777777';
+        ctx.beginPath();
+        ctx.ellipse(x + 22, y + 25, 8, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Ojo central (ventana)
+        ctx.fillStyle = esJugador ? '#ff4444' : '#ff0000';
+        ctx.beginPath();
+        ctx.ellipse(x + 22, y + 25, 5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(x + 20, y + 23, 2, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Ala hexagonal izquierda
+        ctx.fillStyle = '#666666';
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + 15);
+        ctx.lineTo(x + 12, y + 10);
+        ctx.lineTo(x + 12, y + 40);
+        ctx.lineTo(x + 2, y + 35);
+        ctx.fill();
+        
+        // Ala hexagonal derecha
+        ctx.fillStyle = '#666666';
+        ctx.beginPath();
+        ctx.moveTo(x + 42, y + 15);
+        ctx.lineTo(x + 32, y + 10);
+        ctx.lineTo(x + 32, y + 40);
+        ctx.lineTo(x + 42, y + 35);
+        ctx.fill();
+        
+        // Detalles de panel en alas
+        ctx.fillStyle = '#444444';
+        ctx.fillRect(x + 4, y + 20, 8, 2);
+        ctx.fillRect(x + 4, y + 28, 8, 2);
+        ctx.fillRect(x + 32, y + 20, 8, 2);
+        ctx.fillRect(x + 32, y + 28, 8, 2);
+        
+        ctx.restore();
+    }
+    
+    // DIBUJAR TIE INTERCEPTOR (Enemigo alternativo)
+    function dibujarTIEInterceptor(x, y) {
+        ctx.save();
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#ff0000';
+        
+        // Cuerpo
+        ctx.fillStyle = '#555555';
+        ctx.beginPath();
+        ctx.ellipse(x + 22, y + 25, 10, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Ojo
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath();
+        ctx.ellipse(x + 22, y + 25, 4, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Alas puntiagudas (características del Interceptor)
+        ctx.fillStyle = '#666666';
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + 15);
+        ctx.lineTo(x + 12, y + 8);
+        ctx.lineTo(x + 12, y + 42);
+        ctx.lineTo(x + 2, y + 35);
+        ctx.fill();
+        
+        ctx.fillStyle = '#666666';
+        ctx.beginPath();
+        ctx.moveTo(x + 42, y + 15);
+        ctx.lineTo(x + 32, y + 8);
+        ctx.lineTo(x + 32, y + 42);
+        ctx.lineTo(x + 42, y + 35);
+        ctx.fill();
+        
+        // Alas superiores adicionales
+        ctx.fillStyle = '#555555';
+        ctx.beginPath();
+        ctx.moveTo(x + 15, y + 5);
+        ctx.lineTo(x + 29, y + 5);
+        ctx.lineTo(x + 22, y + 12);
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.moveTo(x + 15, y + 45);
+        ctx.lineTo(x + 29, y + 45);
+        ctx.lineTo(x + 22, y + 38);
+        ctx.fill();
+        
+        ctx.restore();
+    }
+    
+    // DIBUJAR A-WING (Alternativo para Jugador 1)
+    function dibujarAWing(x, y) {
+        ctx.save();
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#dd3333';
+        
+        // Cuerpo triangular
+        ctx.fillStyle = '#dd3333';
+        ctx.beginPath();
+        ctx.moveTo(x + 50, y + 25);
+        ctx.lineTo(x + 10, y + 15);
+        ctx.lineTo(x + 10, y + 35);
+        ctx.fill();
+        
+        // Detalles blancos
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(x + 45, y + 25);
+        ctx.lineTo(x + 15, y + 19);
+        ctx.lineTo(x + 15, y + 31);
+        ctx.fill();
+        
+        // Cabina
+        ctx.fillStyle = '#aaddff';
+        ctx.beginPath();
+        ctx.ellipse(x + 35, y + 25, 5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Motor
+        ctx.fillStyle = '#ff8800';
+        ctx.beginPath();
+        ctx.ellipse(x + 12, y + 25, 4, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.restore();
+    }
+
+    // ==================== NUEVA FUNCION: BORDE ROJO DIFUMINADO ALREDEDOR DE NAVE ====================
+    function dibujarBordeRojoNave(x, y) {
+        const pulso = 0.35 + Math.sin(Date.now() * 0.01) * 0.2;
+        const centroX = x + 27;
+        const centroY = y + 27;
+        
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.globalCompositeOperation = 'source-over';
+        
+        // Círculo difuminado alrededor de la nave
+        const gradiente = ctx.createRadialGradient(
+            centroX, centroY, 5,
+            centroX, centroY, 58
+        );
+        gradiente.addColorStop(0, `rgba(255, 40, 40, ${0.2 + pulso * 0.15})`);
+        gradiente.addColorStop(0.4, `rgba(255, 20, 20, ${0.1 + pulso * 0.1})`);
+        gradiente.addColorStop(1, `rgba(255, 0, 0, 0)`);
+        
+        ctx.fillStyle = gradiente;
+        ctx.beginPath();
+        ctx.arc(centroX, centroY, 52, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Anillos rojos pulsantes (borde)
+        ctx.beginPath();
+        ctx.arc(centroX, centroY, 44, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 50, 50, ${0.3 + pulso * 0.2})`;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.arc(centroX, centroY, 36, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 80, 80, ${0.2 + pulso * 0.15})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        ctx.restore();
+    }
+
+    // ==================== FUNCION MODIFICADA: dibujarAvionJugador CON BORDE ROJO ====================
+    function dibujarAvionJugador(x, y, tipo, nombre, vidas, derribos, esJ1) {
+        // Verificar si tiene 1 vida (peligro inminente)
+        const tienePocaVida = (vidas === 1);
+        
+        // Si tiene poca vida, dibujar el borde rojo DETRÁS de la nave
+        if (tienePocaVida) {
+            dibujarBordeRojoNave(x, y);
+        }
+        
+        ctx.save();
+        
+        // Aplicar glow rojo a la nave si tiene poca vida
+        if (tienePocaVida) {
+            const pulso = 0.4 + Math.sin(Date.now() * 0.008) * 0.25;
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = `rgba(255, 40, 40, ${0.5 + pulso * 0.3})`;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+        }
+        
+        // Dibujar la nave
+        if (tipo === 'xwing') {
+            dibujarXWing(x, y, esJ1 ? '#e94560' : '#ff6600');
+        } else if (tipo === 'tie') {
+            dibujarTIEFighter(x, y, true);
+        } else if (tipo === 'awing') {
+            dibujarAWing(x, y);
+        } else {
+            dibujarXWing(x, y, '#e94560');
+        }
+        
+        ctx.restore();
+        
+        // Nombre del jugador (rojo si tiene poca vida)
+        ctx.fillStyle = tienePocaVida ? '#ff8888' : 'white';
+        ctx.font = 'bold 12px monospace';
+        ctx.shadowBlur = 0;
+        ctx.fillText(nombre, x - 15, y - 12);
+        
+        // Vidas (corazones)
+        for (let i = 0; i < vidas; i++) {
+            ctx.fillStyle = '#ff4444';
+            ctx.beginPath();
+            ctx.arc(x + 5 + i * 13, y - 20, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ff8888';
+            ctx.beginPath();
+            ctx.arc(x + 5 + i * 13, y - 20, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Aura alrededor del corazón si es la última vida
+        if (tienePocaVida) {
+            const pulso = 0.3 + Math.sin(Date.now() * 0.012) * 0.2;
+            ctx.fillStyle = `rgba(255, 60, 60, ${0.2 + pulso * 0.15})`;
+            ctx.beginPath();
+            ctx.arc(x + 5, y - 20, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Puntaje en esquina
+        ctx.fillStyle = '#ffd966';
+        ctx.font = 'bold 14px monospace';
+        if (modo2Jugadores) {
+            if (esJ1) {
+                ctx.fillText('DERRIBOS: ' + derribos, 35, 100);
+            } else {
+                ctx.fillText('DERRIBOS: ' + derribos, 35, ALTO_BASE - 60);
+            }
+        } else {
+            ctx.fillText('DERRIBOS: ' + derribos, 35, 100);
+        }
+    }
+
+    function dibujarEnemigo(x, y, velocidad, tipo = 'tie') {
+        // Efecto de estela por velocidad
+        if (velocidad > 8) {
+            ctx.fillStyle = `rgba(255, 0, 0, ${0.2 + (velocidad - 8) * 0.05})`;
+            ctx.fillRect(x - 15, y + 15, 20, 20);
+        }
+        
+        if (tipo === 'tie') {
+            dibujarTIEFighter(x, y, false);
+        } else if (tipo === 'interceptor') {
+            dibujarTIEInterceptor(x, y);
+        } else {
+            dibujarTIEFighter(x, y, false);
+        }
+        
+        // Indicador de velocidad (cuanto más rojo, más rápido)
+        if (velocidad > 10) {
+            ctx.fillStyle = `rgba(255, 50, 0, 0.3)`;
+            ctx.fillRect(x - 5, y - 5, 55, 55);
+        }
+    }
+
+    function dibujarBala(x, y) {
+        ctx.fillStyle = '#ff0000';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ff0000';
+        ctx.fillRect(x, y - 3, 15, 6);
+        ctx.fillStyle = '#ff6600';
+        ctx.fillRect(x + 3, y - 2, 10, 4);
+        ctx.shadowBlur = 0;
+    }
+
+    function dibujarExplosionStarWars(x, y, vida) {
+        const alpha = vida / 12;
+        let tamaño = 25 - (12 - vida);
+        
+        // Anillo exterior (como explosión de la Estrella de la Muerte)
+        ctx.fillStyle = `rgba(255, 100, 0, ${alpha * 0.5})`;
+        ctx.beginPath();
+        ctx.arc(x, y, tamaño + 10, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Explosión principal
+        ctx.fillStyle = `rgba(255, 80, 0, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, tamaño, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Núcleo brillante
+        ctx.fillStyle = `rgba(255, 255, 100, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, tamaño * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // ==================== CLASE JUGADOR ====================
+class Jugador {
+    constructor(nombre, tipo, xPos, yMin, yMax, lado) {
+        this.nombre = nombre;
+        this.tipo = tipo;
+        this.x = xPos;
+        this.y = (yMin + yMax) / 2;
+        this.yMin = yMin;
+        this.yMax = yMax;
+        this.ancho = 55;
+        this.alto = 55;
+        this.velocidadBase = 8;
+        this.vidas = 3;
+        this.puntaje = 0;
+        this.derribos = 0;
+        this.activo = true;
+        this.enemigos = [];
+        this.contadorEnemigos = 0;
+        this.intervaloBase = 45;
+        this.lado = lado;
+
+        // ================= NUEVO =================
+        this.invulnerable = false;
+        this.tiempoInvulnerable = 0;
+        this.parpadeo = 0;
+    }
+
+    actualizar(teclas) {
+        if (!this.activo) return;
+
+        let velocidadJugador = this.velocidadBase;
+
+        // ================= INVULNERABILIDAD =================
+        if (this.invulnerable) {
+            this.tiempoInvulnerable--;
+
+            if (this.tiempoInvulnerable <= 0) {
+                this.invulnerable = false;
+            }
+        }
+
+        if (this.parpadeo > 0) {
+            this.parpadeo--;
+        }
+
+        if (teclas.up && this.y > this.yMin) this.y -= velocidadJugador;
+        if (teclas.down && this.y < this.yMax - this.alto) this.y += velocidadJugador;
+
+        let intervaloActual = Math.max(
+            18,
+            this.intervaloBase - Math.floor(this.derribos / 3) - Math.floor(dificultadGlobal * 2)
+        );
+
+        this.contadorEnemigos++;
+
+        if (this.contadorEnemigos >= intervaloActual) {
+            this.contadorEnemigos = 0;
+            this.generarEnemigo();
+        }
+
+        let velocidadBaseEnemigo = 4 + (this.derribos / 12) + dificultadGlobal * 1.2;
+        velocidadBaseEnemigo = Math.min(velocidadBaseEnemigo, 18);
+
+        for (let i = 0; i < this.enemigos.length; i++) {
+            this.enemigos[i].x -= velocidadBaseEnemigo;
+            this.enemigos[i].velocidad = velocidadBaseEnemigo;
+
+            if (this.enemigos[i].x + 50 < 0) {
+                this.enemigos.splice(i, 1);
+                i--;
+            }
+        }
+
+        let balasJugador = (this.lado === 1) ? balasJ1 : balasJ2;
+
+        // ================= COLISION BALAS =================
+        for (let i = 0; i < balasJugador.length; i++) {
+            let bala = balasJugador[i];
+
+            for (let j = 0; j < this.enemigos.length; j++) {
+                let enemigo = this.enemigos[j];
+
+                if (
+                    Math.abs(bala.x - enemigo.x) < 55 &&
+                    Math.abs(bala.y - enemigo.y) < 55
+                ) {
+
+                    this.enemigos.splice(j, 1);
+
+                    bala.activa = false;
+
+                    this.derribos++;
+                    this.puntaje += 10;
+
+                    reproducirSonido('explosion');
+
+                    explosiones.push({
+                        x: enemigo.x,
+                        y: enemigo.y,
+                        vida: 12,
+                        tipo: 'starwars'
+                    });
+
+                    // SACUDIDA
+                    vibracion = 8;
+
+                    this.actualizarDificultad();
+
+                    break;
+                }
+            }
+        }
+
+        balasJugador = balasJugador.filter(b => b.activa);
+
+        if (this.lado === 1) balasJ1 = balasJugador;
+        else balasJ2 = balasJugador;
+
+        // ================= COLISION JUGADOR =================
+        for (let i = 0; i < this.enemigos.length; i++) {
+
+            let enemigo = this.enemigos[i];
+
+            if (
+                !this.invulnerable &&
+                Math.abs(this.x - enemigo.x) < 65 &&
+                Math.abs(this.y - enemigo.y) < 65
+            ) {
+
+                this.enemigos.splice(i, 1);
+
+                this.vidas--;
+
+                reproducirSonido('explosion');
+
+                explosiones.push({
+                    x: this.x,
+                    y: this.y,
+                    vida: 12,
+                    tipo: 'starwars'
+                });
+
+                // ================= EFECTOS =================
+                this.invulnerable = true;
+                this.tiempoInvulnerable = 90;
+
+                this.parpadeo = 90;
+
+                vibracion = 20;
+
+                if (this.vidas <= 0) {
+                    this.activo = false;
+                    agregarPuntaje(this.nombre, this.puntaje);
+                }
+
+                break;
+            }
+        }
+    }
+
+    actualizarDificultad() {
+        let nuevaDificultad = 1 + (this.derribos / 10);
+
+        dificultadGlobal = Math.min(
+            dificultadMax,
+            Math.max(1, nuevaDificultad)
+        );
+
+        let porcentaje =
+            ((dificultadGlobal - 1) / (dificultadMax - 1)) * 100;
+
+        document.getElementById('dificultadFill').style.width =
+            Math.min(100, porcentaje) + '%';
+
+        if (dificultadGlobal > 5) {
+            vibracion = 5;
+        }
+    }
+
+    generarEnemigo() {
+
+        const ri = Math.random();
+
+        const y =
+            this.yMin + (this.yMax - this.yMin - 60) * ri;
+
+        let tipoEnemigo =
+            Math.random() > 0.7 ? 'interceptor' : 'tie';
+
+        this.enemigos.push({
+            x: ANCHO_BASE,
+            y: y,
+            ancho: 45,
+            alto: 45,
+            velocidad: 0,
+            tipo: tipoEnemigo
+        });
+    }
+
+    dibujar(esJ1) {
+
+        if (!this.activo) return;
+
+        // ================= PARPADEO =================
+        if (
+            this.invulnerable &&
+            Math.floor(this.tiempoInvulnerable / 5) % 2 === 0
+        ) {
+            return;
+        }
+
+        dibujarAvionJugador(
+            this.x,
+            this.y,
+            this.tipo,
+            this.nombre,
+            this.vidas,
+            this.derribos,
+            esJ1
+        );
+
+        for (let e of this.enemigos) {
+            dibujarEnemigo(
+                e.x,
+                e.y,
+                e.velocidad,
+                e.tipo
+            );
+        }
+    }
+}
+    // ==================== BALAS ====================
+    class Bala {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.activa = true;
+            this.velocidad = 15 + (dificultadGlobal * 0.5);
+        }
+        actualizar() { this.x += this.velocidad; }
+        dibujar() {
+            dibujarBala(this.x, this.y);
+        }
+    }
+    // ==================== Vida extra ====================
+    class VidaExtra {
+    constructor(yMin, yMax) {
+
+        this.x = ANCHO_BASE + 50;
+
+        this.y = yMin + Math.random() * (yMax - yMin - 40);
+
+        this.ancho = 35;
+        this.alto = 35;
+
+        this.velocidad = 4;
+
+        this.activa = true;
+    }
+
+    actualizar() {
+
+        this.x -= this.velocidad;
+
+        if (this.x < -50) {
+            this.activa = false;
+        }
+    }
+
+    dibujar() {
+
+        ctx.drawImage(
+            imagenes.corazon,
+            this.x,
+            this.y,
+            this.ancho,
+            this.alto
+        );
+    }
+}
+
+    // ==================== EXPLOSIONES ====================
+    function actualizarExplosiones() {
+        for (let i = 0; i < explosiones.length; i++) {
+            explosiones[i].vida--;
+            if (explosiones[i].vida <= 0) {
+                explosiones.splice(i, 1);
+                i--;
+            }
+        }
+    }
+
+    function dibujarExplosiones() {
+        for (let ex of explosiones) {
+            dibujarExplosionStarWars(ex.x, ex.y, ex.vida);
+        }
+    }
+
+    // ==================== DIBUJAR FONDO ====================
+    function dibujarFondo() {
+        let offsetX = 0, offsetY = 0;
+        if (vibracion > 0) {
+            offsetX = (Math.random() - 0.5) * vibracion;
+            offsetY = (Math.random() - 0.5) * vibracion;
+            vibracion *= 0.8;
+        }
+        
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        
+        // Fondo estilo espacio profundo
+        const gradiente = ctx.createLinearGradient(0, 0, 0, ALTO_BASE);
+        gradiente.addColorStop(0, '#050515');
+        gradiente.addColorStop(0.5, '#0a0a2a');
+        gradiente.addColorStop(1, '#050515');
+        ctx.fillStyle = gradiente;
+        ctx.fillRect(0, 0, ANCHO_BASE, ALTO_BASE);
+
+        // Estrellas (más estrellas con dificultad alta)
+        let numEstrellas = 200 + Math.floor(dificultadGlobal * 30);
+        for (let i = 0; i < numEstrellas; i++) {
+            if (!window.estrellas) {
+                window.estrellas = [];
+                for (let j = 0; j < 350; j++) {
+                    window.estrellas.push({ x: Math.random() * ANCHO_BASE, y: Math.random() * ALTO_BASE, r: Math.random() * 2 + 1 });
+                }
+            }
+            const e = window.estrellas[i % 350];
+            let brillo = 0.3 + Math.sin(Date.now() / 2000 + i) * 0.2;
+            if (dificultadGlobal > 4) {
+                brillo = 0.5 + Math.sin(Date.now() / 1000 + i) * 0.3;
+            }
+            ctx.fillStyle = `rgba(255,255,200,${brillo})`;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Nebulosas sutiles
+        ctx.fillStyle = 'rgba(100, 50, 150, 0.03)';
+        ctx.fillRect(0, 0, ANCHO_BASE, ALTO_BASE);
+
+        if (modo2Jugadores) {
+            const SEPARADOR = 425;
+            // Línea láser divisoria
+            ctx.fillStyle = '#e94560';
+            ctx.fillRect(0, SEPARADOR - 6, ANCHO_BASE, 12);
+            ctx.fillStyle = '#ff6b85';
+            ctx.fillRect(0, SEPARADOR - 3, ANCHO_BASE, 6);
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.font = 'bold 18px monospace';
+            ctx.fillText('REBELDE (X-Wing)', 40, 55);
+            ctx.fillText('IMPERIAL (TIE Fighter)', 40, ALTO_BASE - 35);
+        } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.font = 'bold 20px monospace';
+            ctx.fillText('REBELDE - ALIANZA', 40, 55);
+        }
+        
+        // Dificultad y advertencia
+        ctx.fillStyle = dificultadGlobal > 6 ? '#ff0000' : 'rgba(255,255,255,0.7)';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText('DIFICULTAD: ' + dificultadGlobal.toFixed(1), ANCHO_BASE - 200, 45);
+        
+        if (dificultadGlobal > 5) {
+            ctx.fillStyle = '#ff0000';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText('¡ALERTA! FLOTA IMPERIAL', ANCHO_BASE / 2 - 100, 80);
+        }
+        
+        ctx.restore();
+    }
+//Ajustes autodisparo
+    function iniciarAutoDisparo() {
+
+    if (intervaloAutoDisparo) {
+        clearInterval(intervaloAutoDisparo);
+    }
+
+    if (autoDisparo) {
+
+        intervaloAutoDisparo = setInterval(() => {
+
+            if (jugador1 && jugador1.activo && juegoActivo) {
+                balasJ1.push(new Bala(jugador1.x + 45, jugador1.y + 25));
+                reproducirSonido('disparo');
+            }
+
+            if (modo2Jugadores && jugador2 && jugador2.activo && juegoActivo) {
+                balasJ2.push(new Bala(jugador2.x + 45, jugador2.y + 25));
+                reproducirSonido('disparo');
+            }
+
+        }, 250);
+    }
+}
+function actualizarJuego() {
+
+    if (!juegoActivo) return;
+
+    tiempoDificultad++;
+
+    if (tiempoDificultad >= intervaloDificultad) {
+
+        tiempoDificultad = 0;
+
+        if (dificultadGlobal < dificultadMax) {
+
+            dificultadGlobal = Math.min(
+                dificultadMax,
+                dificultadGlobal + 0.05
+            );
+
+            let porcentaje =
+                ((dificultadGlobal - 1) / (dificultadMax - 1)) * 100;
+
+            document.getElementById('dificultadFill').style.width =
+                Math.min(100, porcentaje) + '%';
+
+            if (dificultadGlobal > 5) {
+                vibracion = 3;
+            }
+        }
+    }
+
+    // ================= ACTUALIZAR JUGADORES =================
+
+    if (jugador1 && jugador1.activo)
+        jugador1.actualizar(teclasJ1);
+
+    if (modo2Jugadores && jugador2 && jugador2.activo)
+        jugador2.actualizar(teclasJ2);
+
+    // ================= ALERTA ROJA =================
+
+    alertaRoja = 0;
+
+    if (jugador1 && jugador1.vidas === 1) {
+        alertaRoja = 1;
+    }
+
+    if (modo2Jugadores && jugador2 && jugador2.vidas === 1) {
+        alertaRoja = 1;
+    }
+
+    // ================= BALAS J1 =================
+
+    for (let i = 0; i < balasJ1.length; i++) {
+
+        balasJ1[i].actualizar();
+
+        if (balasJ1[i].x > ANCHO_BASE + 100)
+            balasJ1[i].activa = false;
+    }
+
+    balasJ1 = balasJ1.filter(b => b.activa);
+
+    // ================= BALAS J2 =================
+
+    for (let i = 0; i < balasJ2.length; i++) {
+
+        balasJ2[i].actualizar();
+
+        if (balasJ2[i].x > ANCHO_BASE + 100)
+            balasJ2[i].activa = false;
+    }
+
+    balasJ2 = balasJ2.filter(b => b.activa);
+
+    
+// ================= VIDA EXTRA =================
+
+contadorVidaExtra++;
+
+if (contadorVidaExtra > 180) {
+
+    contadorVidaExtra = 0;
+
+   
+    let probVida = 0.05;
+
+    
+    probVida += dificultadGlobal * 0.01;
+
+    
+    if (jugador1 && jugador1.vidas <= 1) {
+        probVida += 0.08;
+    }
+
+    // ================= MODO 2 JUGADORES =================
+    if (
+        modo2Jugadores &&
+        jugador2 &&
+        jugador2.vidas <= 1
+    ) {
+        probVida += 0.08;
+    }
+
+    
+    probVida = Math.min(probVida, 0.18);
+
+    // ================= GENERAR VIDA =================
+    if (Math.random() < probVida) {
+
+        vidasExtra.push(
+            new VidaExtra(
+                ZONA1_Y_MIN,
+                ZONA1_Y_MAX
+            )
+        );
+    }
+}
+    // ================= ACTUALIZAR VIDAS EXTRA =================
+
+for (let i = 0; i < vidasExtra.length; i++) {
+
+    vidasExtra[i].actualizar();
+
+    // ================= COLISION JUGADOR 1 =================
+    if (
+        jugador1 &&
+        jugador1.activo &&
+        Math.abs(jugador1.x - vidasExtra[i].x) < 45 &&
+        Math.abs(jugador1.y - vidasExtra[i].y) < 45
+    ) {
+
+        
+        if (jugador1.vidas < 3) {
+
+            jugador1.vidas++;
+
+            //reproducirSonido('powerup');
+        }
+
+        vidasExtra[i].activa = false;
+    }
+
+    // ================= COLISION JUGADOR 2 =================
+    if (
+        modo2Jugadores &&
+        jugador2 &&
+        jugador2.activo &&
+        Math.abs(jugador2.x - vidasExtra[i].x) < 45 &&
+        Math.abs(jugador2.y - vidasExtra[i].y) < 45
+    ) {
+
+        
+        if (jugador2.vidas < 3) {
+
+            jugador2.vidas++;
+
+            //reproducirSonido('powerup');
+        }
+
+        vidasExtra[i].activa = false;
+    }
+
+    // ================= ELIMINAR VIDA =================
+    if (!vidasExtra[i].activa) {
+
+        vidasExtra.splice(i, 1);
+
+        i--;
+    }
+}
+    actualizarExplosiones();
+
+    
+
+    // ================= GAME OVER =================
+
+    let todosMuertos = true;
+
+    if (jugador1 && jugador1.activo)
+        todosMuertos = false;
+
+    if (modo2Jugadores && jugador2 && jugador2.activo)
+        todosMuertos = false;
+
+    if (todosMuertos) {
+
+        juegoActivo = false;
+        juegoEnCurso = false;
+
+        document.getElementById('estado-juego').className =
+            'status gameover';
+
+        document.getElementById('estado-juego').innerHTML =
+            'GAME OVER';
+
+        detenerMusica();
+
+        reproducirSonido('gameover');
+
+        rankingVisible = true;
+
+        dibujar();
+    }
+}
+function dibujar() {
+
+    dibujarFondo();
+
+    if (jugador1)
+        jugador1.dibujar(true);
+
+    if (modo2Jugadores && jugador2)
+        jugador2.dibujar(false);
+
+    for (let b of balasJ1)
+        b.dibujar();
+
+    for (let b of balasJ2)
+        b.dibujar();
+
+    dibujarExplosiones();
+// ================= VIDA EXTRA =================
+for (let vida of vidasExtra) {
+
+    ctx.drawImage(
+        imagenes.corazon,
+        vida.x,
+        vida.y,
+        40,
+        40
+    );
+}
+    // ================= ALERTA ROJA =================
+  if (alertaRoja > 0) {
+
+    
+    const pulso =
+        0.4 + Math.sin(Date.now() * 0.008) * 0.25;
+
+    ctx.save();
+
+    
+    ctx.shadowColor =
+        `rgba(255,0,0,${pulso})`;
+
+    ctx.shadowBlur = 35;
+
+    
+    const gradiente =
+        ctx.createLinearGradient(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+    gradiente.addColorStop(
+        0,
+        `rgba(255,60,60,${pulso})`
+    );
+
+    gradiente.addColorStop(
+        0.5,
+        `rgba(180,0,0,${pulso * 0.6})`
+    );
+
+    gradiente.addColorStop(
+        1,
+        `rgba(255,120,120,${pulso})`
+    );
+
+    
+    ctx.strokeStyle = gradiente;
+
+    ctx.lineWidth = 18;
+
+    ctx.strokeRect(
+        8,
+        8,
+        canvas.width - 16,
+        canvas.height - 16
+    );
+
+    
+    ctx.strokeStyle =
+        `rgba(255,255,255,${pulso * 0.25})`;
+
+    ctx.lineWidth = 4;
+
+    ctx.strokeRect(
+        22,
+        22,
+        canvas.width - 44,
+        canvas.height - 44
+    );
+
+    ctx.restore();
+}
+
+    // ================= GAME OVER =================
+    if (!juegoActivo && rankingVisible) {
+
+        ctx.fillStyle = 'rgba(0,0,0,0.92)';
+
+        ctx.fillRect(
+            0,
+            0,
+            ANCHO_BASE,
+            ALTO_BASE
+        );
+
+        ctx.fillStyle = '#e94560';
+
+        ctx.font = 'bold 48px monospace';
+
+        ctx.fillText(
+            'GAME OVER',
+            ANCHO_BASE / 2 - 140,
+            ALTO_BASE / 2 - 100
+        );
+
+        ctx.fillStyle = '#ffd966';
+
+        ctx.font = 'bold 30px monospace';
+
+        ctx.fillText(
+            'RANKING',
+            ANCHO_BASE / 2 - 80,
+            ALTO_BASE / 2 - 40
+        );
+
+        ctx.font = '22px monospace';
+
+        let y = ALTO_BASE / 2 + 30;
+
+        for (let i = 0; i < Math.min(ranking.length, 8); i++) {
+
+            ctx.fillStyle =
+                i === 0
+                    ? '#ffd700'
+                    : (
+                        i === 1
+                            ? '#c0c0c0'
+                            : (
+                                i === 2
+                                    ? '#cd7f32'
+                                    : '#ffd966'
+                            )
+                    );
+
+            ctx.fillText(
+                `${i + 1}. ${ranking[i].nombre}: ${ranking[i].puntaje}`,
+                ANCHO_BASE / 2 - 130,
+                y
+            );
+
+            y += 42;
+        }
+
+        ctx.fillStyle = '#888';
+
+        ctx.font = '16px monospace';
+
+        ctx.fillText(
+            'Presiona MENU o REINICIAR',
+            ANCHO_BASE / 2 - 160,
+            ALTO_BASE - 70
+        );
+    }
+}
+    // ==================== REINICIAR ====================
+    function reiniciarJuego() {
+        juegoActivo = true;
+        juegoEnCurso = true;
+        rankingVisible = false;
+        dificultadGlobal = 1;
+        tiempoDificultad = 0;
+        vibracion = 0;
+        balasJ1 = [];
+        balasJ2 = [];
+        explosiones = [];
+        vidasExtra = [];
+        document.getElementById('dificultadFill').style.width = '0%';
+
+        if (jugador1) {
+            jugador1.y = (ZONA1_Y_MIN + ZONA1_Y_MAX) / 2;
+            jugador1.vidas = 3;
+            jugador1.puntaje = 0;
+            jugador1.derribos = 0;
+            jugador1.activo = true;
+            jugador1.enemigos = [];
+            jugador1.contadorEnemigos = 0;
+            jugador1.invulnerable = false;
+            jugador1.tiempoInvulnerable = 0;
+        }
+        if (modo2Jugadores && jugador2) {
+            jugador2.y = (ZONA2_Y_MIN + ZONA2_Y_MAX) / 2;
+            jugador2.vidas = 3;
+            jugador2.puntaje = 0;
+            jugador2.derribos = 0;
+            jugador2.activo = true;
+            jugador2.enemigos = [];
+            jugador2.contadorEnemigos = 0;
+            jugador2.invulnerable = false;
+            jugador2.tiempoInvulnerable = 0;
+        }
+
+        document.getElementById('estado-juego').className = 'status playing';
+        document.getElementById('estado-juego').innerHTML = 'JUGANDO';
+        
+        if (musicaActiva) {
+            activarMusicaJuego();
+        }
+    }
+
+    // ==================== AJUSTAR CANVAS ====================
+    function ajustarCanvas() {
+        if (gameContainer.style.display !== 'none') {
+            const maxWidth = window.innerWidth - 30;
+            const maxHeight = window.innerHeight - 120;
+            const scaleX = maxWidth / ANCHO_BASE;
+            const scaleY = maxHeight / ALTO_BASE;
+            const scale = Math.min(scaleX, scaleY, 1.2);
+            
+            canvas.width = ANCHO_BASE;
+            canvas.height = ALTO_BASE;
+            canvas.style.width = (ANCHO_BASE * scale) + 'px';
+            canvas.style.height = (ALTO_BASE * scale) + 'px';
+        }
+    }
+    
+    window.addEventListener('resize', ajustarCanvas);
+    window.addEventListener('load', ajustarCanvas);
+
+   // ==================== INICIAR JUEGO ====================
+function iniciarJuegoDesdeMenu() {
+
+    cargarSonidos();
+    cargarImagenes();
+
+    // ================= MUSICA DEL JUEGO =================
+    detenerMusica();
+    activarMusicaJuego();
+
+    const numJugadores =
+        parseInt(document.getElementById('numJugadores').value);
+
+    modo2Jugadores = (numJugadores === 2);
+
+    // ================= AUTODISPARO =================
+    autoDisparo =
+        document.getElementById('autoDisparoSelect').value === 'si';
+
+    let nombre1 =
+        document.getElementById('nombreJ1').value.trim();
+
+    if (nombre1 === "")
+        nombre1 = "Rebelde";
+
+    // ================= 2 JUGADORES =================
+    if (modo2Jugadores) {
+
+        ZONA1_Y_MIN = 60;
+        ZONA1_Y_MAX = 390;
+
+        ZONA2_Y_MIN = 460;
+        ZONA2_Y_MAX = 790;
+
+        jugador1 = new Jugador(
+            nombre1,
+            'xwing',
+            120,
+            ZONA1_Y_MIN,
+            ZONA1_Y_MAX,
+            1
+        );
+
+        let nombre2 =
+            document.getElementById('nombreJ2').value.trim();
+
+        if (nombre2 === "")
+            nombre2 = "Imperial";
+
+        jugador2 = new Jugador(
+            nombre2,
+            'tie',
+            120,
+            ZONA2_Y_MIN,
+            ZONA2_Y_MAX,
+            2
+        );
+
+        document.getElementById('controlesDisplay').innerHTML =
+            'J1: Flechas | Espacio | J2: W/S | F | R - Reiniciar';
+
+    } else {
+
+        // ================= 1 JUGADOR =================
+
+        ZONA1_Y_MIN = 60;
+        ZONA1_Y_MAX = 790;
+
+        jugador1 = new Jugador(
+            nombre1,
+            'xwing',
+            120,
+            ZONA1_Y_MIN,
+            ZONA1_Y_MAX,
+            1
+        );
+
+        jugador2 = null;
+
+        document.getElementById('controlesDisplay').innerHTML =
+            'J1: Flechas | Espacio | R - Reiniciar';
+    }
+
+    // ================= MOSTRAR JUEGO =================
+
+    document.getElementById('menuSeleccion').style.display = 'none';
+
+    document.getElementById('gameContainer').style.display = 'block';
+
+    juegoEnCurso = true;
+
+    reiniciarJuego();
+
+    cargarRanking();
+
+    ajustarCanvas();
+
+    // ================= EVITAR DOBLE LOOP =================
+
+    if (animacionId)
+        cancelAnimationFrame(animacionId);
+
+    // ================= INICIAR LOOP =================
+
+    gameLoop();
+
+    // ================= AUTODISPARO =================
+
+    iniciarAutoDisparo();
+}
+
+function volverMenu() {
+
+    if (intervaloAutoDisparo) {
+        clearInterval(intervaloAutoDisparo);
+    }
+
+    if (animacionId) cancelAnimationFrame(animacionId);
+
+    document.getElementById('gameContainer').style.display = 'none';
+    document.getElementById('menuSeleccion').style.display = 'flex';
+
+    juegoActivo = true;
+    juegoEnCurso = false;
+    rankingVisible = false;
+    
+    detenerMusica();
+    activarMusicaMenu();
+}
+
+// ==================== BUCLE PRINCIPAL ====================
+function gameLoop() {
+    actualizarJuego();
+    dibujar();
+    animacionId = requestAnimationFrame(gameLoop);
+}
+    // ==================== EVENTOS TECLADO ====================
+    function handleKeyDown(e) {
+        const codigo = e.code;
+        
+        const activeElement = document.activeElement;
+        const esInput = activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA');
+        
+        if (esInput) return;
+        
+        if (juegoEnCurso) {
+            if (codigo === 'ArrowUp') { teclasJ1.up = true; e.preventDefault(); }
+            else if (codigo === 'ArrowDown') { teclasJ1.down = true; e.preventDefault(); }
+            else if (codigo === 'Space') {
+                e.preventDefault();
+                if (jugador1 && jugador1.activo && juegoActivo) {
+                    balasJ1.push(new Bala(jugador1.x + 45, jugador1.y + 25));
+                    reproducirSonido('disparo');
+                }
+            }
+            if (modo2Jugadores) {
+                if (codigo === 'KeyW') { teclasJ2.up = true; e.preventDefault(); }
+                else if (codigo === 'KeyS') { teclasJ2.down = true; e.preventDefault(); }
+                else if (codigo === 'KeyF') {
+                    e.preventDefault();
+                    if (jugador2 && jugador2.activo && juegoActivo) {
+                        balasJ2.push(new Bala(jugador2.x + 45, jugador2.y + 25));
+                        reproducirSonido('disparo');
+                    }
+                }
+            }
+            if (codigo === 'KeyR') { 
+                e.preventDefault(); 
+                if (!juegoActivo) reiniciarJuego(); 
+            }
+        }
+    }
+
+    function handleKeyUp(e) {
+        const codigo = e.code;
+        
+        const activeElement = document.activeElement;
+        const esInput = activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA');
+        
+        if (esInput) return;
+        
+        if (juegoEnCurso) {
+            if (codigo === 'ArrowUp') { teclasJ1.up = false; e.preventDefault(); }
+            else if (codigo === 'ArrowDown') { teclasJ1.down = false; e.preventDefault(); }
+            if (modo2Jugadores) {
+                if (codigo === 'KeyW') { teclasJ2.up = false; e.preventDefault(); }
+                else if (codigo === 'KeyS') { teclasJ2.down = false; e.preventDefault(); }
+            }
+        }
+    }
+
+    // ==================== EVENTOS DE BOTONES ====================
+    document.getElementById('numJugadores').addEventListener('change', function () {
+        const container = document.getElementById('jugadoresInputs');
+        if (this.value === '2') {
+            container.innerHTML = `
+                <div class="jugador-input"><label>JUGADOR 1 (X-Wing Rebelde)</label><input type="text" id="nombreJ1" placeholder="Nombre" maxlength="12" value="Rebelde"></div>
+                <div class="jugador-input"><label>JUGADOR 2 (TIE Imperial)</label><input type="text" id="nombreJ2" placeholder="Nombre" maxlength="12" value="Imperial"></div>
+            `;
+        } else {
+            container.innerHTML = `<div class="jugador-input"><label>JUGADOR 1 (X-Wing Rebelde)</label><input type="text" id="nombreJ1" placeholder="Nombre" maxlength="12" value="Rebelde"></div>`;
+        }
+    });
+
+    document.getElementById('btnIniciar').addEventListener('click', iniciarJuegoDesdeMenu);
+    document.getElementById('btnMenu').addEventListener('click', volverMenu);
+    document.getElementById('btnReiniciar').addEventListener('click', () => { reiniciarJuego(); });
+    document.getElementById('btnExportar').addEventListener('click', exportarRanking);
+    document.getElementById('btnMusicaMenu').addEventListener('click', activarMusicaMenu);
+    
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('resize', ajustarCanvas);
+
+    cargarRanking();
+    ajustarCanvas();
+</script>
+</body>
+</html>
